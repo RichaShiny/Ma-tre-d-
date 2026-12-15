@@ -105,3 +105,7 @@ This version has no authentication, rate limiting, staff console, or production 
 ## Independent intent benchmark
 
 Run `python -m app.benchmark --repeats 3 --output data/intent-benchmark.json`. The benchmark compares authored intent labels with actual extraction, domain state, persisted booking details and response notices. Add `--configured-model` with a running configured Ollama model to compare against the baseline. See [methodology](docs/intent-evaluation.md). Results cover synthetic text only.
+
+## Booking resilience lab
+
+Run `python -m pytest -q tests/test_resilience.py` to exercise async provider retries, circuit breaking, receipt verification and ambiguous-write reconciliation using local fault injection. See [design and integration limits](docs/booking-resilience.md).
