@@ -109,3 +109,7 @@ Run `python -m app.benchmark --repeats 3 --output data/intent-benchmark.json`. T
 ## Booking resilience lab
 
 Run `python -m pytest -q tests/test_resilience.py` to exercise async provider retries, circuit breaking, receipt verification and ambiguous-write reconciliation using local fault injection. See [design and integration limits](docs/booking-resilience.md).
+
+## Native voice protocol adapters
+
+OpenAI Realtime and Gemini Live protocol adapters normalize audio and tool events behind an injected transport. Offline tests exercise read-only policy tools and interruption signals: `python -m pytest -q tests/test_realtime.py`. Live WebSocket transport and UI integration remain separate work. See [native voice design](docs/native-voice.md).
