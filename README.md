@@ -105,3 +105,7 @@ This version has no authentication, rate limiting, staff console, or production 
 ## Independent intent benchmark
 
 Run `python -m app.benchmark --repeats 3 --output data/intent-benchmark.json`. The benchmark compares authored intent labels with actual extraction, domain state, persisted booking details and response notices. Add `--configured-model` with a running configured Ollama model to compare against the baseline. See [methodology](docs/intent-evaluation.md). Results cover synthetic text only.
+
+## Failure discovery
+
+Compare a benchmark report with a historical reference using `python -m app.discovery data/candidate.json --known data/baseline.json`. The local feature-embedding pipeline groups diagnostic patterns and samples apparent successes for review. See [methodology and limitations](docs/failure-discovery.md).
