@@ -91,11 +91,11 @@ class Reservations:
         with (self.connect() if connection is None else nullcontext(connection)) as db:
             if connection is None:
                 db.execute('BEGIN IMMEDIATE')
-            existing = db.execute('SELECT token, fingerprint, cancelled FROM bookings WHERE request_id=?', (request_id,)).fetchone()
+            existing = db.execute('SELECT token, fingerprint, cancelled, day, slot, party, guest FROM bookings WHERE request_id=?', (request_id,)).fetchone()
             if existing:
                 if existing[1] != fingerprint or existing[2]:
                     raise ReservationError('This request ID was already used. Start a new reservation.')
-                return self.receipt(existing[0], day, slot, party, guest)
+                return self.receipt(existing[0], existing[3], existing[4], existing[5], existing[6])
             self.validate(day, slot, party)
             table = self.free_table(db, day, slot, party)
             if table is None:
@@ -110,6 +110,39 @@ class Reservations:
         return {'confirmation': token, 'date': day, 'time': slot, 'party_size': party,
                 'guest_name': guest, 'timezone': str(ZONE), 'status': 'confirmed',
                 'notice': 'Accommodation requests are recorded, not guaranteed. For allergies or accessibility needs, speak with restaurant staff.'}
+
+    def modify(self, token, day, slot, party, request_id, confirmed):
+        """Atomic change: the original booking survives an unavailable replacement."""
+        if not confirmed:
+            raise ReservationError('Explicit guest confirmation is required before changing a booking.')
+        fingerprint = json.dumps([token, day, slot, party])
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute("""CREATE TABLE IF NOT EXISTS booking_changes (
+                request_id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, response TEXT NOT NULL
+            )""")
+            previous = db.execute('SELECT fingerprint,response FROM booking_changes WHERE request_id=?',
+                                  (request_id,)).fetchone()
+            if previous:
+                if previous[0] != fingerprint:
+                    raise ReservationError('This change request ID was already used.')
+                return json.loads(previous[1])
+            old = db.execute('SELECT guest,cancelled FROM bookings WHERE token=?', (token,)).fetchone()
+            if not old or old[1]:
+                raise ReservationError('Active reservation not found.')
+            self.validate(day, slot, party)
+            occupied = {row[0] for row in db.execute(
+                'SELECT table_id FROM bookings WHERE day=? AND slot=? AND cancelled=0 AND token<>?',
+                (day, slot, token))}
+            table = next((number for number, seats in TABLES if seats >= party and number not in occupied), None)
+            if table is None:
+                raise ReservationError('Requested seating is full; original reservation unchanged.')
+            db.execute('UPDATE bookings SET day=?,slot=?,party=?,table_id=? WHERE token=?',
+                       (day, slot, party, table, token))
+            result = self.receipt(token, day, slot, party, old[0])
+            db.execute('INSERT INTO booking_changes VALUES(?,?,?)',
+                       (request_id, fingerprint, json.dumps(result)))
+        return result
 
     def cancel(self, token):
         with self.connect() as db:
