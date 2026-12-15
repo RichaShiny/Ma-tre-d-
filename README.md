@@ -113,3 +113,7 @@ Run `python -m pytest -q tests/test_resilience.py` to exercise async provider re
 ## Native voice protocol adapters
 
 OpenAI Realtime and Gemini Live protocol adapters normalize audio and tool events behind an injected transport. Offline tests exercise read-only policy tools and interruption signals: `python -m pytest -q tests/test_realtime.py`. Live WebSocket transport and UI integration remain separate work. See [native voice design](docs/native-voice.md).
+
+## Opt-in native voice console
+
+Open `/native-voice` on localhost. Enable with `MAITRE_ENABLE_NATIVE_VOICE=1` and configure either `OPENAI_API_KEY` plus `MAITRE_OPENAI_REALTIME_MODEL`, or `GEMINI_API_KEY` plus `MAITRE_GEMINI_LIVE_MODEL`. Bind Uvicorn to loopback only. The browser sends PCM to the server, which opens the selected provider WebSocket. Audio is transmitted externally and may incur charges. See [transport setup and limitations](docs/live-voice.md).
