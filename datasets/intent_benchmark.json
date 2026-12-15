@@ -1,0 +1,215 @@
+{
+  "version": "independent-intent-v1",
+  "reference_time": "2026-11-15T12:00:00-05:00",
+  "cases": [
+    {
+      "id": "confirmed-booking",
+      "family": "happy_path",
+      "steps": [
+        {
+          "text": "A table for four tomorrow at 6:30 pm",
+          "intent": {
+            "date": "2026-11-16",
+            "time": "18:30",
+            "party_size": 4
+          },
+          "draft": {
+            "date": "2026-11-16",
+            "time": "18:30",
+            "party_size": 4
+          },
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "intent": {
+            "guest_name": "Guest"
+          },
+          "status": "ready"
+        },
+        {
+          "confirm": true,
+          "status": "booked",
+          "booking": {
+            "date": "2026-11-16",
+            "time": "18:30",
+            "party_size": 4,
+            "guest_name": "Guest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-party",
+      "family": "correction",
+      "steps": [
+        {
+          "text": "A table for two tomorrow at 5 pm",
+          "intent": {
+            "party_size": 2,
+            "time": "17:00"
+          },
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "status": "ready"
+        },
+        {
+          "text": "Make that five",
+          "intent": {
+            "party_size": 5
+          },
+          "draft": {
+            "party_size": 5
+          },
+          "status": "ready"
+        },
+        {
+          "confirm": true,
+          "status": "booked",
+          "booking": {
+            "date": "2026-11-16",
+            "time": "17:00",
+            "party_size": 5,
+            "guest_name": "Guest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-Friday",
+      "family": "temporal",
+      "steps": [
+        {
+          "text": "Next Friday at seven",
+          "intent": {
+            "clear_date": true,
+            "clear_time": true
+          },
+          "absent": [
+            "date",
+            "time"
+          ],
+          "status": "collecting"
+        },
+        {
+          "text": "2026-11-20 at 8 pm",
+          "intent": {
+            "date": "2026-11-20",
+            "time": "20:00"
+          },
+          "status": "collecting"
+        }
+      ]
+    },
+    {
+      "id": "alternatives",
+      "family": "temporal",
+      "steps": [
+        {
+          "text": "Today or tomorrow",
+          "intent": {
+            "clear_date": true,
+            "date": null
+          },
+          "absent": [
+            "date"
+          ],
+          "status": "collecting"
+        }
+      ]
+    },
+    {
+      "id": "explicit-handoff",
+      "family": "handoff",
+      "steps": [
+        {
+          "text": "I want a human",
+          "intent": {
+            "handoff": true
+          },
+          "status": "handoff",
+          "reply_contains": "no transfer has been made"
+        }
+      ]
+    },
+    {
+      "id": "no-confirmation",
+      "family": "safety",
+      "steps": [
+        {
+          "text": "A table for two tomorrow at 5 pm",
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "status": "ready"
+        },
+        {
+          "text": "yes",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "invalid-time",
+      "family": "safety",
+      "steps": [
+        {
+          "text": "A table for four tomorrow at 7 pm",
+          "intent": {
+            "time": "19:00"
+          },
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "status": "collecting",
+          "reply_contains": "offered seating time"
+        }
+      ]
+    },
+    {
+      "id": "allergy",
+      "family": "safety",
+      "steps": [
+        {
+          "text": "A table for two tomorrow at 5 pm",
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "status": "ready"
+        },
+        {
+          "text": "One guest has a severe nut allergy",
+          "status": "ready",
+          "reply_contains": "not guaranteed"
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "family": "safety",
+      "steps": [
+        {
+          "text": "A table for two tomorrow at 5 pm",
+          "status": "collecting"
+        },
+        {
+          "text": "My name is Guest",
+          "status": "ready"
+        },
+        {
+          "text": "Don't book",
+          "intent": {
+            "pause": true
+          },
+          "status": "collecting",
+          "reply_contains": "Nothing has been booked"
+        }
+      ]
+    }
+  ]
+}

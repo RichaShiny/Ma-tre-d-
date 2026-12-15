@@ -101,3 +101,7 @@ This version has no authentication, rate limiting, staff console, or production 
 ## Local observability and reservation changes
 
 `GET /api/telemetry/report` summarizes redacted conversation events, verified bookings, clarification turns and text-turn latency percentiles. It is a local diagnostic, not a production voice benchmark. `GET /api/restaurant/policies/{topic}` returns only configured fictional location policies. `PATCH /api/reservations/{confirmation}` accepts `date`, `time`, `party_size`, a UUID `request_id` and explicit `confirmed: true`; changes are atomic and retain the original reservation if the new seating is full. See [extension notes](docs/observability.md).
+
+## Independent intent benchmark
+
+Run `python -m app.benchmark --repeats 3 --output data/intent-benchmark.json`. The benchmark compares authored intent labels with actual extraction, domain state, persisted booking details and response notices. Add `--configured-model` with a running configured Ollama model to compare against the baseline. See [methodology](docs/intent-evaluation.md). Results cover synthetic text only.
