@@ -4,6 +4,8 @@ import json
 import re
 from typing import Protocol
 from uuid import uuid4
+from time import perf_counter
+from app import telemetry
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -127,6 +129,9 @@ class Conversations:
                 );
             ''')
 
+        with reservations.connect() as db:
+            telemetry.initialize(db)
+
     def create(self):
         session = str(uuid4())
         state = {'revision': 0, 'status': 'collecting', 'draft': {'notes': ''},
@@ -149,6 +154,8 @@ class Conversations:
                 'handoff_connected': False}
 
     def turn(self, session, request_id, text='', confirm_revision=None):
+        started = perf_counter()
+        extraction_ms = 0.0
         text = text.strip()
         if (not text and confirm_revision is None) or (text and confirm_revision is not None):
             raise ReservationError('Send a message or an explicit confirmation action, not both.')
@@ -170,7 +177,9 @@ class Conversations:
         extraction = None
         if text and json.loads(snapshot)['status'] not in ('booked', 'handoff'):
             now = self.reservations.clock().astimezone(ZONE)
+            extraction_started = perf_counter()
             extraction = Extraction.model_validate(self.provider.extract(text, now))
+            extraction_ms = (perf_counter() - extraction_started) * 1000
 
         with self.reservations.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -192,6 +201,9 @@ class Conversations:
             db.execute('UPDATE conversations SET state=? WHERE id=?', (json.dumps(state), session))
             db.execute('INSERT INTO conversation_turns VALUES(?,?,?,?)',
                        (session, request_id, fingerprint, json.dumps(response)))
+            telemetry.record(db, session, request_id, self.provider.name, json.loads(current),
+                             state, extraction, confirm_revision is not None,
+                             (perf_counter() - started) * 1000, extraction_ms)
             return response
 
     def say(self, state, message):

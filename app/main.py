@@ -10,6 +10,8 @@ from pydantic import BaseModel, Field
 from app.reservations import Reservations, ReservationError, ZONE
 from app.conversation import Conversations
 from app.models import configured_provider
+from app.policies import get_policy
+from app import telemetry
 from app.quality import load_samples, report, review_queue, dataset_hash, Reviews
 import json
 
@@ -98,6 +100,15 @@ def create_app(database=None, clock=None, provider=None):
                 'today': (clock() if clock else datetime.now(ZONE)).astimezone(ZONE).date().isoformat(),
                 'booking_window_days': 60, 'mode': 'local-demo'}
 
+    @app.get('/api/restaurant/policies/{topic}')
+    def policy(topic: str):
+        return get_policy(topic)
+
+    @app.get('/api/telemetry/report')
+    def telemetry_report():
+        with service.connect() as db:
+            return telemetry.report(db)
+
     @app.get('/api/availability')
     def availability(date: str, party_size: int):
         return service.availability(date, party_size)
@@ -115,6 +126,18 @@ def create_app(database=None, clock=None, provider=None):
     def book(body: Booking):
         return service.book(body.date, body.time, body.party_size, body.guest_name,
                             body.notes, str(body.request_id), body.confirmed)
+
+    class ChangeBooking(BaseModel):
+        date: str
+        time: str
+        party_size: int = Field(strict=True, ge=1, le=6)
+        request_id: UUID
+        confirmed: bool = Field(strict=True)
+
+    @app.patch('/api/reservations/{confirmation}')
+    def change_reservation(confirmation: UUID, body: ChangeBooking):
+        return service.modify(str(confirmation), body.date, body.time, body.party_size,
+                              str(body.request_id), body.confirmed)
 
     @app.delete('/api/reservations/{confirmation}')
     def cancel(confirmation: UUID):
