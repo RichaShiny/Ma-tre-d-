@@ -1,0 +1,7 @@
+# Live voice transport
+
+Install requirements, set the opt-in flag and one provider's model and key using environment variables (never commit credentials), then run `python -m uvicorn app.main:app --host 127.0.0.1` and open http://127.0.0.1:8000/native-voice. Select the provider and explicitly start microphone access. Stop closes microphone tracks and the socket. Sessions expire after three minutes.
+
+The browser uses an AudioWorklet to resample mono audio into PCM16 chunks; the server bridges binary frames to JSON provider events over authenticated WebSockets. Output playback is bounded to two seconds of queued audio, and interrupt signals stop scheduled playback. Network backpressure terminates the session instead of accumulating unbounded audio. The backend verifies loopback peer and same-origin localhost headers; this is not production authentication. Never expose this endpoint through a public reverse proxy.
+
+Offline tests cover configuration, origin checks, disabled access, JSON transport, and playback cancellation. Actual provider connections, microphone behavior, model availability, timing and charges have not been verified. The resampler is a simple linear prototype, not a high-quality anti-aliasing implementation. Playback cancellation does not yet synchronize OpenAI conversation item truncation or prove that stale frames cannot arrive. The voice tool boundary remains read-only; use the existing reservation host for confirmed bookings. No live staff handoff. Real API keys and manual provider testing are required.

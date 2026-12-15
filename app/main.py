@@ -12,6 +12,7 @@ from app.conversation import Conversations
 from app.models import configured_provider
 from app.policies import get_policy
 from app import telemetry
+from app.live_voice import router as live_voice_router
 from app.quality import load_samples, report, review_queue, dataset_hash, Reviews
 import json
 
@@ -20,6 +21,7 @@ def create_app(database=None, clock=None, provider=None):
     app = FastAPI(title='Maître d’', version='0.2.0')
     service = Reservations(database or os.getenv('DATABASE_PATH', 'data/reservations.sqlite3'), clock)
 
+    app.include_router(live_voice_router)
     conversations = Conversations(service, provider)
 
     @app.get('/host')
