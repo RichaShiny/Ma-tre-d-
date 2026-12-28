@@ -8,6 +8,18 @@ A responsive reservation studio for **Juniper & Rye**, a fictional restaurant. G
 
 The `/host` page adds a persistent conversational booking flow with a limited English parser, explicit confirmation, and safe retries. This is a local product prototype. It does not connect to a real restaurant. The chat host includes a browser voice preview where supported. Optional model-assisted text extraction is available through a self-hosted Ollama server. Accommodation requests are recorded but never guaranteed. It includes a notice to speak with staff about allergies and accessibility; actual staff handoff is not implemented yet.
 
+## Phone reservations
+
+**Proposed architecture.** The voice model proposes reservation details. The host decides when it has enough information to act. Only a booking receipt lets it tell the caller the reservation is confirmed.
+
+![A caller reaches a voice adapter through Twilio. The host checks restaurant data, asks for confirmation, then calls the booking API or transfers the call to staff.](docs/phone-reservations.svg)
+
+Suppose a caller says, “Move my table to Friday at six.” The host should clarify which Friday, check the restaurant’s local schedule and offer 6:30 pm if available. It should read back the full date, time and party size before asking for approval. If the caller changes a detail, the host needs fresh approval.
+
+If a booking takes more than a second, the agent should acknowledge the wait. If the response is lost, the host should look up the original request ID before trying again. Staff should take over if the outcome remains unknown.
+
+**What runs today.** [The chat host](docs/conversation.md) books against SQLite. The opt-in [voice console](docs/live-voice.md) has read-only tools. The [resilience lab](docs/booking-resilience.md) simulates lost responses separately. Phone integration, an external booking API and live staff transfers are planned.
+
 ## Run locally
 
 Requires Python 3.11 or newer. From the project directory:
@@ -112,7 +124,7 @@ Run `python -m pytest -q tests/test_resilience.py` to exercise async provider re
 
 ## Native voice protocol adapters
 
-OpenAI Realtime and Gemini Live protocol adapters normalize audio and tool events behind an injected transport. Offline tests exercise read-only policy tools and interruption signals: `python -m pytest -q tests/test_realtime.py`. Live WebSocket transport and UI integration remain separate work. See [native voice design](docs/native-voice.md).
+OpenAI Realtime and Gemini Live protocol adapters normalize audio and tool events behind an injected transport. Offline tests exercise read-only policy tools and interruption signals: `python -m pytest -q tests/test_realtime.py`. The opt-in console below uses these adapters over WebSockets. See [native voice design](docs/native-voice.md).
 
 ## Opt-in native voice console
 

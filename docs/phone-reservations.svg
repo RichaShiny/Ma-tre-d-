@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530" role="img" aria-labelledby="title desc">
+  <title id="title">Maître d’ · Proposed phone reservation flow</title>
+  <desc id="desc">Twilio streams the caller’s audio to a voice adapter. The host checks local policies, validates the request and requires confirmation before booking. Unresolved requests go to staff.</desc>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0L7 3.5 0 7Z" fill="#415567"/>
+    </marker>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif; text-anchor:middle; fill:#182f42; font-size:18px}
+      .head {font-weight:bold; font-size:22px}
+      .label {font-size:16px; fill:#415567}
+      .line {stroke:#415567; stroke-width:2; marker-end:url(#tip)}
+      .both {marker-start:url(#tip)}
+      .light {fill:white}
+    </style>
+  </defs>
+  <rect width="1000" height="530" rx="18" fill="#f7f8f6"/>
+  <g fill="#deeffd" stroke="#83aacb">
+    <rect x="28" y="30" width="166" height="98" rx="14"/>
+    <rect x="674" y="398" width="298" height="104" rx="14"/>
+  </g>
+  <g fill="#fff1c9" stroke="#d3ad55">
+    <rect x="310" y="30" width="204" height="98" rx="14"/>
+    <rect x="28" y="398" width="286" height="104" rx="14"/>
+    <rect x="350" y="398" width="288" height="104" rx="14"/>
+  </g>
+  <rect x="630" y="30" width="342" height="98" rx="14" fill="#dcf3eb" stroke="#68ac99"/>
+  <text x="111" y="87" class="head">Caller</text>
+  <text x="412" y="72" class="head">Twilio</text>
+  <text x="412" y="100">Phone gateway</text>
+  <text x="801" y="72" class="head">Voice adapter</text>
+  <text x="801" y="100">OpenAI Realtime or Gemini Live</text>
+  <path class="line both" d="M198 79H306"/>
+  <path class="line both" d="M518 79H626"/>
+  <text class="label" x="252" y="65">Call</text>
+  <text class="label" x="572" y="65">Audio</text>
+  <path class="line" d="M708 131V199"/>
+  <path class="line" d="M894 199V131"/>
+  <text class="label" x="632" y="171">Proposed fields</text>
+  <text class="label" x="850" y="171">Result</text>
+  <rect x="28" y="203" width="944" height="116" rx="14" fill="#123e40"/>
+  <text x="500" y="244" class="head light">Conversation state machine</text>
+  <g class="light">
+    <text class="light" x="181" y="286">1. Resolve local date and time</text>
+    <text class="light" x="494" y="286">2. Check availability</text>
+    <text class="light" x="805" y="286">3. Confirm the current draft</text>
+  </g>
+  <path class="line both" d="M171 323V394"/>
+  <path class="line both" d="M494 323V394"/>
+  <path class="line" stroke-dasharray="6 4" d="M823 319V394"/>
+  <text class="label" x="115" y="363">Lookup</text>
+  <text class="label" x="401" y="363">Request / receipt</text>
+  <text class="label" x="723" y="363">Needs assistance</text>
+  <text class="head" x="171" y="442">Restaurant data</text>
+  <text x="171" y="472">Time zone, hours, policies</text>
+  <text class="head" x="494" y="442">Booking API</text>
+  <text x="494" y="472">Create, change or cancel</text>
+  <text class="head" x="823" y="442">Restaurant staff</text>
+  <text x="823" y="472">Take over the call</text>
+</svg>
