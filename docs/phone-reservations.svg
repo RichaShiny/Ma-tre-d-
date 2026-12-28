@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530" role="img" aria-labelledby="title desc">
+  <title id="title">Maître d’ · Proposed phone reservation flow</title>
+  <desc id="desc">Twilio streams the caller’s audio to a voice adapter. The host checks local policies, validates the request and requires confirmation before booking. Unresolved requests go to staff.</desc>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0L7 3.5 0 7Z" fill="#394360"/>
+    </marker>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif; text-anchor:middle; fill:#222a49; font-size:18px}
+      .head {font-family:Georgia,serif; font-weight:bold; font-size:22px}
+      .label {font-size:16px; fill:#394360}
+      .line {stroke:#394360; stroke-width:2; marker-end:url(#tip)}
+      .both {marker-start:url(#tip)}
+      .accent {fill:#ac2349}
+    </style>
+    <pattern id="paper" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#d9e3f1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="530" fill="#fffefe"/>
+  <rect width="1000" height="530" fill="url(#paper)"/>
+  <g fill="#e3f3ff" stroke="#5878a3" stroke-width="1.6">
+    <rect x="310" y="30" width="204" height="98" rx="5"/>
+    <rect x="630" y="30" width="342" height="98" rx="5"/>
+    <rect x="28" y="398" width="286" height="104" rx="5"/>
+    <rect x="350" y="398" width="288" height="104" rx="5"/>
+  </g>
+  <!-- People sit outside the software boundary. -->
+  <g stroke="#263252" stroke-width="2.5" fill="white" stroke-linecap="round">
+    <circle cx="111" cy="51" r="13"/>
+    <path d="M85 85 Q86 68 111 68 T137 85Z"/>
+    <circle cx="823" cy="419" r="13"/>
+    <path d="M797 453 Q798 436 823 436 T849 453Z"/>
+    <path d="M805 420 A18 18 0 0 1 841 420V427Q841 431 830 431" stroke="#be3155" fill="none"/>
+  </g>
+  <text x="111" y="115" class="head">Caller</text>
+  <text x="412" y="72" class="head">Twilio</text>
+  <text x="412" y="100">Phone gateway</text>
+  <text x="801" y="72" class="head">Voice adapter</text>
+  <text x="801" y="100">OpenAI Realtime or Gemini Live</text>
+  <path class="line both" d="M198 79H306"/>
+  <path class="line both" d="M518 79H626"/>
+  <text class="label" x="252" y="65">Call</text>
+  <text class="label" x="572" y="65">Audio</text>
+  <path class="line" d="M708 131V199"/>
+  <path class="line" d="M894 199V131"/>
+  <text class="label" x="632" y="171">Proposed fields</text>
+  <text class="label" x="850" y="171">Result</text>
+  <rect x="28" y="203" width="944" height="116" rx="6" fill="#ffeaf1" stroke="#cd3b60" stroke-width="2" stroke-dasharray="9 6"/>
+  <text x="500" y="244" class="head accent">Conversation state machine</text>
+  <path d="M356 254 Q471 247 644 254" fill="none" stroke="#e96883" stroke-width="2.5"/>
+  <g>
+    <text x="181" y="286">1. Resolve local date and time</text>
+    <text x="494" y="286">2. Check availability</text>
+    <text x="805" y="286">3. Confirm the current draft</text>
+  </g>
+  <path class="line both" d="M171 323V394"/>
+  <path class="line both" d="M494 323V394"/>
+  <path class="line" stroke-dasharray="6 4" d="M823 319V394"/>
+  <text class="label" x="115" y="363">Lookup</text>
+  <text class="label" x="401" y="363">Request / receipt</text>
+  <text class="label" x="759" y="363">Transfer call</text>
+  <text class="head" x="171" y="442">Restaurant data</text>
+  <text x="171" y="472">Time zone, hours, policies</text>
+  <text class="head" x="494" y="442">Booking API</text>
+  <text x="494" y="472">Create, change or cancel</text>
+  <text class="head" x="823" y="482">Restaurant staff</text>
+</svg>
